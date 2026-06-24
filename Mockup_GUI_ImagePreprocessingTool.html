@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup GUI — Image Preprocessing Tool v1.0</title>
+<style>
+:root {
+  --bd: #1A3A5C; --bm: #2E6EA6; --bl: #D5E8F0;
+  --g1: #F5F5F5; --g2: #E0E0E0;
+  --or: #C45C1A; --gd: #1E5C3A; --gl: #D5EFE0;
+  --rl: #FDECEA; --rd: #8B1A10; --yb: #FFFBEA;
+  --sb: #2B3E52; --st: #C8D8E8;
+  --lbg: #111827;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#5a6e82;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 12px;gap:20px}
+.pg-title{color:#fff;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-align:center;opacity:.9}
+.pg-sub{color:#cde;font-size:11px;margin-top:4px;text-align:center;opacity:.75}
+
+/* WINDOW */
+.win{width:1100px;max-width:100%;background:#f0f0f0;border-radius:8px;overflow:hidden;box-shadow:0 24px 72px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.titlebar{background:var(--bd);color:#fff;display:flex;align-items:center;padding:0 14px;height:38px;gap:10px;user-select:none}
+.tls{display:flex;gap:6px}
+.tl{width:13px;height:13px;border-radius:50%}
+.tl-c{background:#FF5F57}.tl-m{background:#FEBC2E}.tl-x{background:#28C840}
+.tb-lbl{flex:1;text-align:center;font-size:13px;font-weight:500;opacity:.9}
+
+/* FOLDER BAR */
+.folderbar{background:#e4e4e4;border-bottom:1px solid #ccc;padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.folderbar label{font-size:12px;font-weight:700;color:var(--bd);white-space:nowrap}
+.finput{flex:1;min-width:180px;border:1px solid #aaa;border-radius:3px;padding:5px 9px;font-size:12px;background:#fff;color:#555;cursor:default}
+.btn-browse{padding:5px 14px;background:var(--bm);color:#fff;border:none;border-radius:3px;font-size:12px;cursor:pointer;font-weight:600;transition:background .15s}
+.btn-browse:hover{background:var(--bd)}
+.fcnt{font-size:12px;color:#444;white-space:nowrap}
+.fcnt span{font-weight:700;color:var(--bm)}
+
+/* MAIN */
+.main{display:flex;flex:1;min-height:0}
+
+/* SIDEBAR */
+.sidebar{width:215px;flex-shrink:0;background:var(--sb);display:flex;flex-direction:column;padding:14px 0;gap:2px}
+.sb-title{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7a9bbb;padding:0 14px 10px}
+.step-btn{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;border:none;background:transparent;text-align:left;width:100%;color:var(--st);font-size:12px;border-left:3px solid transparent;transition:background .12s,border-color .12s}
+.step-btn:hover{background:#3a5272}
+.step-btn.active{background:var(--bm);border-left-color:#88bbee;color:#fff;font-weight:700}
+.step-btn.done{border-left-color:#4caf50}
+.step-btn.done .snum{background:#4caf50}
+.step-btn.err{border-left-color:#f44336}
+.snum{width:22px;height:22px;border-radius:50%;background:#3a5272;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.step-btn.active .snum{background:rgba(255,255,255,.2)}
+.slbl{flex:1;font-size:12px}
+.sbadge{font-size:9px;padding:2px 6px;border-radius:3px;font-weight:700}
+.b-done{background:var(--gl);color:var(--gd)}.b-act{background:var(--bl);color:var(--bd)}.b-none{background:rgba(255,255,255,.08);color:#7a9bbb}.b-err{background:var(--rl);color:var(--rd)}
+
+/* RIGHT */
+.right{flex:1;display:flex;flex-direction:column;min-width:0}
+
+/* PARAM */
+.param{flex:1;background:#fff;padding:18px 22px;overflow-y:auto;border-bottom:1px solid #ddd}
+.phdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.ptitle{font-size:17px;font-weight:700;color:var(--bd)}
+.pdesc{font-size:12px;color:#666;margin-top:3px;max-width:480px;line-height:1.6}
+.abtns{display:flex;gap:8px;flex-wrap:wrap}
+.btn-start{padding:7px 22px;background:var(--bm);color:#fff;border:none;border-radius:4px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.15);transition:background .15s,transform .1s}
+.btn-start:hover{background:var(--bd);transform:translateY(-1px)}
+.btn-start:disabled{background:#bbb;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-prev{padding:7px 14px;background:transparent;color:var(--bm);border:1.5px solid var(--bm);border-radius:4px;font-size:12px;cursor:pointer;font-weight:500;transition:background .15s}
+.btn-prev:hover{background:#ebf3fa}
+
+/* FORM */
+.fsec{margin-bottom:20px}
+.fst{font-size:11px;font-weight:700;color:var(--bd);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;padding-bottom:5px;border-bottom:2px solid #e0e8f0}
+.frow{display:flex;align-items:center;gap:14px;margin-bottom:10px;flex-wrap:wrap}
+.flbl{font-size:12px;font-weight:600;color:#333;min-width:120px}
+.finp{border:1px solid #aaa;border-radius:3px;padding:5px 9px;font-size:12px;background:#fff;width:100px;transition:border-color .15s,box-shadow .15s}
+.finp:focus{outline:none;border-color:var(--bm);box-shadow:0 0 0 2px rgba(46,110,166,.15)}
+.finp.err{border-color:#f44336;box-shadow:0 0 0 2px rgba(244,67,54,.12)}
+.fhint{font-size:11px;color:#888}
+.ferr{font-size:11px;color:#f44336;font-weight:600}
+.rgrp{display:flex;gap:22px}
+.ropt{display:flex;align-items:center;gap:7px;cursor:pointer}
+.ropt input{accent-color:var(--bm);width:14px;height:14px;cursor:pointer}
+.ropt label{font-size:12px;color:#333;cursor:pointer;font-weight:500}
+.srow{display:flex;align-items:center;gap:12px}
+.fslider{-webkit-appearance:none;width:200px;height:4px;background:#ddd;border-radius:2px;outline:none}
+.fslider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--bm);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sval{width:52px;border:1px solid #aaa;border-radius:3px;padding:4px 6px;font-size:12px;text-align:center}
+.infobox{display:flex;align-items:flex-start;gap:12px;background:#ebf5fb;border:1px solid #b5d4f0;border-radius:4px;padding:12px 14px;margin-bottom:14px}
+.iico{font-size:20px;flex-shrink:0}
+.itxt{font-size:12px;color:#1a3a5c;line-height:1.6}
+.fmbox{background:#111;color:#88eeaa;font-family:'Courier New',monospace;font-size:13px;padding:12px 16px;border-radius:4px;margin:10px 0}
+.ann{background:var(--yb);border:1px solid #f5e070;border-radius:4px;padding:9px 14px;font-size:11px;color:#7a5500;margin-top:10px;line-height:1.6}
+.lblbox{flex:1;border:1px solid #aaa;border-radius:3px;height:120px;overflow-y:auto;font-size:12px;background:#fff}
+.lblitem{display:flex;align-items:center;justify-content:space-between;padding:5px 9px;border-bottom:1px solid #f0f0f0;cursor:pointer;transition:background .1s}
+.lblitem:hover{background:#f5f5f5}.lblitem.sel{background:var(--bl)}
+.lin{font-weight:500;color:#333}.lsub{font-size:11px;color:#888;font-style:italic}
+.ldel{background:none;border:none;color:#f44336;cursor:pointer;font-size:14px;padding:0 2px;opacity:.7}
+.ldel:hover{opacity:1}
+.lctrls{display:flex;flex-direction:column;gap:7px}
+.btn-add{padding:5px 10px;background:var(--gd);color:#fff;border:none;border-radius:3px;font-size:11px;cursor:pointer;font-weight:700}
+.btn-del{padding:5px 10px;background:#f44336;color:#fff;border:none;border-radius:3px;font-size:11px;cursor:pointer;font-weight:700}
+.rrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rcell{display:flex;flex-direction:column;align-items:center;gap:4px}
+.rcell label{font-size:11px;font-weight:700;color:#333}
+.rcell input{width:65px;text-align:center}
+.rsep{font-size:18px;color:#ccc;font-weight:300}
+.rtot{font-size:12px;padding:5px 10px;border-radius:3px;font-weight:700}
+.rtot.ok{background:var(--gl);color:var(--gd)}.rtot.err{background:var(--rl);color:var(--rd)}
+
+/* LOG */
+.logpanel{height:190px;background:var(--lbg);display:flex;flex-direction:column;flex-shrink:0}
+.loghdr{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:#0a0f1a;border-bottom:1px solid #1f2d3d}
+.logtitle{font-size:11px;font-weight:700;color:#7a9bbb;letter-spacing:.06em;text-transform:uppercase}
+.logacts{display:flex;gap:8px}
+.btnlog{padding:3px 9px;background:#1f2d3d;color:#9ab;border:1px solid #2e4057;border-radius:3px;font-size:10px;cursor:pointer;transition:background .1s}
+.btnlog:hover{background:#2e4057;color:#ddd}
+.logbody{flex:1;overflow-y:auto;padding:8px 14px;font-family:'Courier New',monospace;font-size:11px;line-height:1.7}
+.ll{display:flex;gap:10px}
+.lt{color:#3d5572;white-space:nowrap}
+.ls{color:#4caf50}.le{color:#f44336}.li{color:#5a7a99}.ln{color:#9ab}
+.prog{padding:4px 14px 8px}
+.ptrack{height:4px;background:#1f2d3d;border-radius:2px;overflow:hidden}
+.pfill{height:100%;background:var(--bm);border-radius:2px;transition:width .4s ease}
+
+/* STATUS */
+.statusbar{background:#e4e4e4;border-top:1px solid #ccc;padding:5px 14px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#666}
+.sdot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.sdot.rdy{background:#4caf50}.sdot.bsy{background:#ff9800;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.sright{display:flex;gap:14px}
+.schip{padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700}
+.cdone{background:var(--gl);color:var(--gd)}.cfail{background:var(--rl);color:var(--rd)}
+
+/* PANELS */
+.spanel{display:none}.spanel.vis{display:block}
+
+/* CALLOUTS */
+.callouts{width:1100px;max-width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.callout{background:rgba(255,255,255,.92);border-radius:5px;padding:12px 14px;border-left:3px solid var(--bm)}
+.callout.or{border-left-color:var(--or)}.callout.gn{border-left-color:var(--gd)}.callout.rd{border-left-color:var(--rd)}
+.cttl{font-size:11px;font-weight:700;color:var(--bd);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.callout.or .cttl{color:var(--or)}.callout.gn .cttl{color:var(--gd)}.callout.rd .cttl{color:var(--rd)}
+.ctxt{font-size:11px;color:#444;line-height:1.5}
+
+code{font-family:'Courier New',monospace;font-size:11px;background:#f0f5fa;padding:2px 6px;border-radius:3px;color:var(--bm)}
+</style>
+</head>
+<body>
+
+<div class="pg-title">MOCKUP GUI — Image Preprocessing Tool v1.0</div>
+<div class="pg-sub">Wireframe Interaktif Fase 2 · Klik setiap tahap di sidebar untuk melihat panel parameter-nya</div>
+
+<div class="win">
+  <!-- Title Bar -->
+  <div class="titlebar">
+    <div class="tls"><div class="tl tl-c"></div><div class="tl tl-m"></div><div class="tl tl-x"></div></div>
+    <div class="tb-lbl">Image Preprocessing Tool v1.0 — Dataset Builder untuk Computer Vision</div>
+  </div>
+
+  <!-- Folder Bar -->
+  <div class="folderbar">
+    <label>📁 Input Folder:</label>
+    <div class="finput">C:\Users\DataEngineer\Desktop\raw_images_dataset\</div>
+    <button class="btn-browse" onclick="simulateBrowse()">Browse...</button>
+    <div class="fcnt">Ditemukan: <span id="fcnt">47</span> file .jpg</div>
+  </div>
+
+  <div class="main">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sb-title">Tahap Preprocessing</div>
+      <button class="step-btn done" onclick="sw(0)">
+        <div class="snum">1</div><div class="slbl">Grayscale</div><span class="sbadge b-done">SELESAI</span>
+      </button>
+      <button class="step-btn done" onclick="sw(1)">
+        <div class="snum">2</div><div class="slbl">Resize</div><span class="sbadge b-done">SELESAI</span>
+      </button>
+      <button class="step-btn active" id="sb2" onclick="sw(2)">
+        <div class="snum">3</div><div class="slbl">Binarize</div><span class="sbadge b-act">AKTIF</span>
+      </button>
+      <button class="step-btn" id="sb3" onclick="sw(3)">
+        <div class="snum">4</div><div class="slbl">Create Dataset</div><span class="sbadge b-none">BELUM</span>
+      </button>
+      <button class="step-btn" id="sb4" onclick="sw(4)">
+        <div class="snum">5</div><div class="slbl">Randomize</div><span class="sbadge b-none">BELUM</span>
+      </button>
+    </div>
+
+    <div class="right">
+      <div class="param">
+
+        <!-- PANEL 0: GRAYSCALE -->
+        <div class="spanel" id="p0">
+          <div class="phdr">
+            <div><div class="ptitle">Tahap 1 — Color-to-Grayscale Conversion</div>
+            <div class="pdesc">Konversi gambar RGB (.jpg) ke grayscale via formula luminance. Tidak ada parameter tambahan — proses otomatis.</div></div>
+            <div class="abtns">
+              <button class="btn-prev" onclick="alert('Preview 4 gambar dari /raw_images_dataset/ via Matplotlib...')">👁 Preview Input</button>
+              <button class="btn-prev" onclick="alert('Preview 4 gambar dari /1_grayscale/ via Matplotlib...')">👁 Preview Output</button>
+              <button class="btn-start" disabled>✔ Selesai</button>
+            </div>
+          </div>
+          <div class="infobox"><div class="iico">ℹ</div><div class="itxt"><strong>Formula Luminance (ITU-R BT.709):</strong><br>Diimplementasikan murni dengan NumPy array — tanpa PIL, OpenCV, atau library vision lainnya.</div></div>
+          <div class="fmbox">Y = 0.2126 × R  +  0.7152 × G  +  0.0722 × B</div>
+          <div class="fsec">
+            <div class="fst">Hasil Tahap Ini</div>
+            <div class="frow"><div class="flbl">File diproses:</div><span style="font-size:13px;font-weight:700;color:#1E5C3A">47 / 47</span><span class="fhint">— 0 file gagal</span></div>
+            <div class="frow"><div class="flbl">Output folder:</div><code>/raw_images_dataset/1_grayscale/</code></div>
+          </div>
+          <div class="ann">⚠ Menggunakan <code>matplotlib.image.imread()</code> untuk membaca .jpg (diizinkan karena Matplotlib termasuk library yang dibolehkan). Output ditulis via <code>matplotlib.image.imsave()</code>.</div>
+        </div>
+
+        <!-- PANEL 1: RESIZE -->
+        <div class="spanel" id="p1">
+          <div class="phdr">
+            <div><div class="ptitle">Tahap 2 — Resize (Pooling-based)</div>
+            <div class="pdesc">Ubah ukuran gambar menggunakan Average Pooling atau Max Pooling berbasis blok NumPy murni.</div></div>
+            <div class="abtns">
+              <button class="btn-prev" onclick="alert('Preview: /1_grayscale/ vs /2_resized/')">👁 Preview I/O</button>
+              <button class="btn-start" disabled>✔ Selesai</button>
+            </div>
+          </div>
+          <div class="fsec">
+            <div class="fst">Metode Resize</div>
+            <div class="frow">
+              <div class="flbl">Pooling Method:</div>
+              <div class="rgrp">
+                <label class="ropt"><input type="radio" name="pool" value="avg" checked><label>Average Pooling</label></label>
+                <label class="ropt"><input type="radio" name="pool" value="max"><label>Max Pooling</label></label>
+              </div>
+            </div>
+            <div class="infobox" style="margin-top:8px"><div class="iico">ℹ</div><div class="itxt"><strong>Average Pooling:</strong> Rata-rata piksel dalam blok → gambar lebih halus. <strong>Max Pooling:</strong> Nilai maksimum dalam blok → fitur terang/tepi lebih kuat.</div></div>
+          </div>
+          <div class="fsec">
+            <div class="fst">Ukuran Gambar Target</div>
+            <div class="frow"><div class="flbl">Row (tinggi, piksel):</div><input class="finp" type="number" value="20" min="1"><span class="fhint">Integer &gt; 0, ≤ tinggi asli</span></div>
+            <div class="frow"><div class="flbl">Col (lebar, piksel):</div><input class="finp" type="number" value="30" min="1"><span class="fhint">Integer &gt; 0, ≤ lebar asli</span></div>
+          </div>
+          <div class="ann">⚠ Pooling diimplementasi dengan <strong>NumPy murni</strong> — gambar dibagi blok (H/Row × W/Col), lalu <code>np.mean()</code> atau <code>np.max()</code> per blok. Tidak menggunakan scipy, skimage, atau fungsi resize eksternal.</div>
+        </div>
+
+        <!-- PANEL 2: BINARIZE (DEFAULT ACTIVE) -->
+        <div class="spanel vis" id="p2">
+          <div class="phdr">
+            <div><div class="ptitle">Tahap 3 — Binarization</div>
+            <div class="pdesc">Konversi gambar grayscale ke biner (piksel 0 atau 255) berdasarkan nilai threshold yang Anda tentukan.</div></div>
+            <div class="abtns">
+              <button class="btn-prev" onclick="alert('Preview: /2_resized/ vs /3_binary/')">👁 Preview I/O</button>
+              <button class="btn-start" id="bs3" onclick="simStart()">▶ Start</button>
+            </div>
+          </div>
+          <div class="fsec">
+            <div class="fst">Parameter Threshold</div>
+            <div class="frow">
+              <div class="flbl">Threshold Value:</div>
+              <div class="srow">
+                <input class="fslider" type="range" min="0" max="255" value="127" id="tslider" oninput="syncThr(this.value)">
+                <input class="sval finp" type="number" min="0" max="255" value="127" id="tentry" oninput="syncThr(this.value)">
+              </div>
+              <span class="fhint">Range: 0–255 | Default: 127</span>
+            </div>
+            <div class="infobox" style="margin-top:8px"><div class="iico">ℹ</div><div class="itxt"><strong>Logika:</strong> Piksel &gt; threshold → 255 (putih). Piksel ≤ threshold → 0 (hitam).<br>Nilai lebih rendah = lebih banyak piksel putih. Nilai lebih tinggi = lebih banyak piksel hitam.</div></div>
+            <div class="frow"><div class="flbl">Auto-validate:</div><span style="font-size:12px;color:#1e5c3a;font-weight:600">✔ Nilai dalam range valid (0–255)</span></div>
+          </div>
+          <div class="ann">⚠ Jika nilai diketik di luar range 0–255, sistem akan otomatis clamp ke batas terdekat. Tombol Start tidak aktif jika field kosong.</div>
+        </div>
+
+        <!-- PANEL 3: CREATE DATASET -->
+        <div class="spanel" id="p3">
+          <div class="phdr">
+            <div><div class="ptitle">Tahap 4 — Create Dataset (with Labels)</div>
+            <div class="pdesc">Gabungkan semua gambar biner menjadi dataset berlabel. Definisikan nama kelas untuk setiap subfolder.</div></div>
+            <div class="abtns">
+              <button class="btn-prev" onclick="alert('Preview 5 baris pertama dataset.csv...')">📋 Preview CSV</button>
+              <button class="btn-start" onclick="alert('Memulai pembuatan dataset...')">▶ Start</button>
+            </div>
+          </div>
+          <div class="fsec">
+            <div class="fst">Manajemen Label Kelas</div>
+            <div class="frow" style="align-items:flex-start;flex-wrap:nowrap;gap:12px">
+              <div style="flex:1">
+                <div style="font-size:11px;color:#888;margin-bottom:6px">Label kelas yang sudah didefinisikan:</div>
+                <div class="lblbox" id="lbllist">
+                  <div class="lblitem sel"><div><div class="lin">kucing</div><div class="lsub">← /3_binary/kucing/ (12 gambar)</div></div><button class="ldel" onclick="delLabel(this)">✕</button></div>
+                  <div class="lblitem"><div><div class="lin">anjing</div><div class="lsub">← /3_binary/anjing/ (18 gambar)</div></div><button class="ldel" onclick="delLabel(this)">✕</button></div>
+                  <div class="lblitem"><div><div class="lin">burung</div><div class="lsub">← /3_binary/burung/ (17 gambar)</div></div><button class="ldel" onclick="delLabel(this)">✕</button></div>
+                </div>
+              </div>
+              <div class="lctrls">
+                <div style="display:flex;gap:6px;margin-bottom:4px">
+                  <input class="finp" type="text" placeholder="Nama label baru..." style="width:140px" id="newlbl">
+                  <button class="btn-add" onclick="addLabel()">+ Tambah</button>
+                </div>
+                <button class="btn-del" onclick="alert('Hapus label terpilih?')">− Hapus Terpilih</button>
+                <div style="font-size:10px;color:#888;margin-top:8px;line-height:1.5">Label dipetakan otomatis ke subfolder di /3_binary/ dengan nama yang sama.</div>
+              </div>
+            </div>
+          </div>
+          <div class="fsec">
+            <div class="fst">Format Output Dataset</div>
+            <div class="frow">
+              <div class="flbl">Format file:</div>
+              <div class="rgrp">
+                <label class="ropt"><input type="radio" name="fmt" value="both" checked><label>CSV + NPY (keduanya)</label></label>
+                <label class="ropt"><input type="radio" name="fmt" value="npy"><label>NPY saja</label></label>
+              </div>
+            </div>
+            <div class="frow"><div class="flbl">Struktur kolom CSV:</div><code>label, pixel_0, pixel_1, ..., pixel_N</code></div>
+          </div>
+        </div>
+
+        <!-- PANEL 4: RANDOMIZE -->
+        <div class="spanel" id="p4">
+          <div class="phdr">
+            <div><div class="ptitle">Tahap 5 — Randomize & Split Dataset</div>
+            <div class="pdesc">Acak urutan dataset dan bagi ke subset train, validasi, dan test sesuai rasio yang Anda tentukan.</div></div>
+            <div class="abtns">
+              <button class="btn-prev" onclick="alert('Visualisasi distribusi kelas per subset...')">📊 Preview Split</button>
+              <button class="btn-start" onclick="valRatio()">▶ Start</button>
+            </div>
+          </div>
+          <div class="fsec">
+            <div class="fst">Rasio Pembagian Dataset (%)</div>
+            <div class="rrow">
+              <div class="rcell"><label>Train (%)</label><input class="finp" type="number" id="rt" value="70" min="0" max="100" oninput="updRatio()"></div>
+              <div class="rsep">+</div>
+              <div class="rcell"><label>Val (%)</label><input class="finp" type="number" id="rv" value="15" min="0" max="100" oninput="updRatio()"></div>
+              <div class="rsep">+</div>
+              <div class="rcell"><label>Test (%)</label><input class="finp" type="number" id="rte" value="15" min="0" max="100" oninput="updRatio()"></div>
+              <div class="rsep">=</div>
+              <div id="rtot" class="rtot ok">Total: 100% ✔</div>
+            </div>
+            <div class="ann" style="margin-top:10px">Dengan 47 gambar dan rasio 70/15/15: <strong>Train ≈ 33 gambar</strong> · <strong>Val ≈ 7 gambar</strong> · <strong>Test ≈ 7 gambar</strong></div>
+          </div>
+          <div class="fsec">
+            <div class="fst">Reproducibility</div>
+            <div class="frow"><div class="flbl">Random Seed:</div><input class="finp" type="number" value="42" min="0" style="width:80px"><span class="fhint">Opsional. Pastikan hasil shuffle sama jika dijalankan ulang.</span></div>
+          </div>
+          <div class="fsec">
+            <div class="fst">Output</div>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <code>/5_randomized/train/train.npy &amp; train.csv</code>
+              <code>/5_randomized/val/val.npy &amp; val.csv</code>
+              <code>/5_randomized/test/test.npy &amp; test.csv</code>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /param -->
+
+      <!-- LOG PANEL -->
+      <div class="logpanel">
+        <div class="loghdr">
+          <div class="logtitle">Log Aktivitas Real-Time</div>
+          <div class="logacts">
+            <button class="btnlog" onclick="clearLog()">Clear</button>
+            <button class="btnlog" onclick="alert('Menyimpan ke preprocessing_log.txt...')">Simpan Log</button>
+          </div>
+        </div>
+        <div class="logbody" id="logbody">
+          <div class="ll"><span class="lt">10:42:01</span><span class="li">[INFO] Aplikasi diinisialisasi. Tkinter GUI siap.</span></div>
+          <div class="ll"><span class="lt">10:42:05</span><span class="ln">[INFO] Folder: C:\Users\DataEngineer\Desktop\raw_images_dataset\</span></div>
+          <div class="ll"><span class="lt">10:42:05</span><span class="ln">[INFO] Ditemukan 47 file .jpg siap diproses.</span></div>
+          <div class="ll"><span class="lt">10:43:12</span><span class="li">[STEP 1] Memulai Color-to-Grayscale Conversion...</span></div>
+          <div class="ll"><span class="lt">10:43:15</span><span class="ls">[OK] img_001.jpg → 1_grayscale/img_001.jpg</span></div>
+          <div class="ll"><span class="lt">10:43:18</span><span class="ls">[STEP 1] Selesai. 47/47 berhasil, 0 gagal. Durasi: 6.2 detik.</span></div>
+          <div class="ll"><span class="lt">10:44:01</span><span class="li">[STEP 2] Memulai Resize — Average Pooling, target 20×30...</span></div>
+          <div class="ll"><span class="lt">10:44:09</span><span class="ls">[STEP 2] Selesai. 47/47 berhasil. Durasi: 8.1 detik.</span></div>
+          <div class="ll"><span class="lt">10:44:55</span><span class="li">[STEP 3] Siap. Menunggu konfigurasi threshold dari pengguna...</span></div>
+        </div>
+        <div class="prog"><div class="ptrack"><div class="pfill" id="pfill" style="width:40%"></div></div></div>
+      </div>
+
+      <!-- STATUS BAR -->
+      <div class="statusbar">
+        <div><span class="sdot rdy" id="sdot"></span><span id="stxt">Siap — Tahap 3: Binarization menunggu klik Start</span></div>
+        <div class="sright">
+          <span class="schip cdone">✔ 47 berhasil</span>
+          <span class="schip cfail" id="cfail">✕ 0 gagal</span>
+        </div>
+      </div>
+    </div><!-- /right -->
+  </div><!-- /main -->
+</div><!-- /win -->
+
+<!-- CALLOUTS -->
+<div class="callouts">
+  <div class="callout"><div class="cttl">Sidebar — Step Navigation</div><div class="ctxt">5 tahap disajikan sebagai tombol navigasi. Badge SELESAI / AKTIF / BELUM / ERROR per tahap. Tahap selesai tetap bisa diklik untuk preview ulang.</div></div>
+  <div class="callout or"><div class="cttl">Param Panel — Dinamis</div><div class="ctxt">Panel parameter berubah sesuai tahap aktif. Setiap tahap punya widget relevan. Tombol Start hanya aktif jika semua parameter valid.</div></div>
+  <div class="callout gn"><div class="cttl">Log Panel — Real-Time</div><div class="ctxt">Log berjalan di thread terpisah agar GUI tidak freeze. Merah = error (skip), hijau = sukses, abu = info sistem. ProgressBar = % file selesai.</div></div>
+  <div class="callout rd"><div class="cttl">Validasi Inline</div><div class="ctxt">Error ditampilkan langsung di bawah field bermasalah (merah, blocking). Auto-fix untuk nilai di luar range (slider threshold, dll).</div></div>
+</div>
+
+<script>
+const pids = ['p0','p1','p2','p3','p4'];
+
+function sw(idx) {
+  pids.forEach((id, i) => document.getElementById(id).classList.toggle('vis', i===idx));
+}
+
+function syncThr(v) {
+  v = Math.min(255, Math.max(0, parseInt(v)||0));
+  document.getElementById('tslider').value = v;
+  document.getElementById('tentry').value = v;
+}
+
+function updRatio() {
+  const t = parseInt(document.getElementById('rt').value)||0;
+  const v = parseInt(document.getElementById('rv').value)||0;
+  const te = parseInt(document.getElementById('rte').value)||0;
+  const tot = t+v+te;
+  const el = document.getElementById('rtot');
+  el.className = tot===100?'rtot ok':'rtot err';
+  el.textContent = tot===100?'Total: 100% ✔':`Total: ${tot}% ✗`;
+}
+
+function valRatio() {
+  const t=parseInt(document.getElementById('rt').value)||0;
+  const v=parseInt(document.getElementById('rv').value)||0;
+  const te=parseInt(document.getElementById('rte').value)||0;
+  if(t+v+te!==100){alert('Rasio harus berjumlah 100%!');return;}
+  alert(`Randomize dimulai: Train ${t}% | Val ${v}% | Test ${te}%\nSeed: 42`);
+}
+
+function simStart() {
+  const btn = document.getElementById('bs3');
+  btn.disabled = true; btn.textContent = '⏳ Memproses...';
+  document.getElementById('sdot').className = 'sdot bsy';
+  document.getElementById('stxt').textContent = 'Binarizing... 0/47 selesai';
+  const log = document.getElementById('logbody');
+  const msgs = [
+    ['li','[STEP 3] Memulai Binarization, threshold = 127...'],
+    ['ls','[OK] Batch 1/5 selesai (10 file)'],
+    ['ls','[OK] Batch 2/5 selesai (10 file)'],
+    ['ls','[OK] Batch 3/5 selesai (10 file)'],
+    ['ls','[OK] Batch 4/5 selesai (10 file)'],
+    ['ls','[STEP 3] Selesai. 47/47 berhasil, 0 gagal. Durasi: 3.8 detik.'],
+  ];
+  let c=0;
+  const iv = setInterval(()=>{
+    if(c<msgs.length){
+      const [cls,msg]=msgs[c];
+      const now=new Date();
+      const ts=`${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+      const ll=document.createElement('div');
+      ll.className='ll';
+      ll.innerHTML=`<span class="lt">${ts}</span><span class="${cls}">${msg}</span>`;
+      log.appendChild(ll);
+      log.scrollTop=log.scrollHeight;
+      const pct=Math.min(100,Math.round(((c+1)/msgs.length)*60+40));
+      document.getElementById('pfill').style.width=pct+'%';
+      document.getElementById('stxt').textContent=`Binarizing... ${Math.min(47,Math.round((c+1)/msgs.length*47))}/47 selesai`;
+      c++;
+    } else {
+      clearInterval(iv);
+      btn.textContent='✔ Selesai';
+      document.getElementById('sdot').className='sdot rdy';
+      document.getElementById('stxt').textContent='Tahap 3 selesai. Lanjutkan ke Tahap 4: Create Dataset.';
+      document.getElementById('pfill').style.width='60%';
+    }
+  },650);
+}
+
+function clearLog() {
+  document.getElementById('logbody').innerHTML='<div class="ll"><span class="lt">—</span><span class="li">[INFO] Log dibersihkan.</span></div>';
+}
+
+function simulateBrowse() {
+  alert('Dialog Browse folder terbuka...\nPilih: C:\\Users\\DataEngineer\\Desktop\\raw_images_dataset\\');
+}
+
+function addLabel() {
+  const inp=document.getElementById('newlbl');
+  const val=inp.value.trim();
+  if(!val){alert('Nama label tidak boleh kosong!');return;}
+  const ll=document.getElementById('lbllist');
+  const d=document.createElement('div');
+  d.className='lblitem';
+  d.innerHTML=`<div><div class="lin">${val}</div><div class="lsub">← /3_binary/${val}/ (0 gambar)</div></div><button class="ldel" onclick="delLabel(this)">✕</button>`;
+  ll.appendChild(d);
+  inp.value='';
+}
+
+function delLabel(btn) {
+  if(confirm('Hapus label ini?')) btn.closest('.lblitem').remove();
+}
+</script>
+</body>
+</html>

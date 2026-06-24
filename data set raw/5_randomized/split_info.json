@@ -1,0 +1,66 @@
+{
+  "seed": 42,
+  "stratified": true,
+  "train_ratio": 0.7,
+  "val_ratio": 0.15,
+  "test_ratio": 0.15,
+  "output_formats": [
+    "npy",
+    "npz",
+    "csv"
+  ],
+  "n_total": 600,
+  "n_train": 420,
+  "n_val": 90,
+  "n_test": 90,
+  "class_names": [
+    "satu",
+    "dua",
+    "tiga",
+    "empat",
+    "lima",
+    "enam",
+    "tujuh",
+    "delapan",
+    "sembilan",
+    "sepuluh"
+  ],
+  "class_dist": {
+    "train": {
+      "satu": 42,
+      "dua": 42,
+      "tiga": 42,
+      "empat": 42,
+      "lima": 42,
+      "enam": 42,
+      "tujuh": 42,
+      "delapan": 42,
+      "sembilan": 42,
+      "sepuluh": 42
+    },
+    "val": {
+      "satu": 9,
+      "dua": 9,
+      "tiga": 9,
+      "empat": 9,
+      "lima": 9,
+      "enam": 9,
+      "tujuh": 9,
+      "delapan": 9,
+      "sembilan": 9,
+      "sepuluh": 9
+    },
+    "test": {
+      "satu": 9,
+      "dua": 9,
+      "tiga": 9,
+      "empat": 9,
+      "lima": 9,
+      "enam": 9,
+      "tujuh": 9,
+      "delapan": 9,
+      "sembilan": 9,
+      "sepuluh": 9
+    }
+  }
+}

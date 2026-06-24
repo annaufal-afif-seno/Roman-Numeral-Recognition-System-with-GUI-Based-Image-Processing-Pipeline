@@ -1,0 +1,33 @@
+{
+  "n_samples": 600,
+  "n_features": 5400,
+  "n_classes": 10,
+  "class_names": [
+    "satu",
+    "dua",
+    "tiga",
+    "empat",
+    "lima",
+    "enam",
+    "tujuh",
+    "delapan",
+    "sembilan",
+    "sepuluh"
+  ],
+  "labels_map": {
+    "satu": 0,
+    "dua": 1,
+    "tiga": 2,
+    "empat": 3,
+    "lima": 4,
+    "enam": 5,
+    "tujuh": 6,
+    "delapan": 7,
+    "sembilan": 8,
+    "sepuluh": 9
+  },
+  "shape": [
+    100,
+    54
+  ]
+}

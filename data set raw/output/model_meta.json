@@ -1,0 +1,21 @@
+{
+  "class_names": [
+    "satu",
+    "dua",
+    "tiga",
+    "empat",
+    "lima",
+    "enam",
+    "tujuh",
+    "delapan",
+    "sembilan",
+    "sepuluh"
+  ],
+  "n_features": 5400,
+  "n_classes": 10,
+  "image_shape": [
+    100,
+    54
+  ],
+  "dataset_folder": "C:/Users/Pongo/Downloads/projek/image procesisng/VisionPrep_ver 7 fix/data set raw\\5_randomized"
+}

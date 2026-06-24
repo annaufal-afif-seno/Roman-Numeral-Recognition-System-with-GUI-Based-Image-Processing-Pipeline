@@ -1,0 +1,50 @@
+============================================================
+ANN EVALUATION REPORT — Vision Prep Fase 5
+============================================================
+Dataset folder  : C:\Users\Pongo\Downloads\projek\image procesisng\data set\5_randomized
+Epochs          : 100
+Batch size      : 32
+Learning rate   : 0.01
+Momentum        : 0.9
+L2 lambda       : 0.0001
+Activation      : relu
+Hidden layers   : [64]
+
+=======================================================
+NeuralNetwork Architecture
+=======================================================
+Layer 1: Dense(4096 → 64) | act=relu | params=262,208
+Layer 2: Dense(64 → 3) | act=softmax | params=195
+-------------------------------------------------------
+Total parameters: 262,403
+Loss function   : cross_entropy
+Learning rate   : 0.01
+Momentum        : 0.9
+L2 lambda       : 0.0001
+=======================================================
+
+------------------------------------------------------------
+HASIL TEST SET:
+  Loss          : 1.099197
+  Accuracy      : 18.18%
+
+PER-CLASS METRICS:
+  Kelas                Precision   Recall       F1  Support
+  ----------------------------------------------------------
+  gunting                 0.0000   0.0000   0.0000        3
+  batu                    0.0000   0.0000   0.0000        4
+  kertas                  0.2222   0.5000   0.3077        4
+
+------------------------------------------------------------
+TRAINING SUMMARY (epoch terakhir):
+  Final Train Loss : 1.049684
+  Final Val Loss   : 1.165688
+  Final Train Acc  : 50.00%
+  Final Val Acc    : 42.86%
+
+CONFUSION MATRIX (baris=true, kolom=pred):
+       guntin    batu  kertas
+guntin      0       0       3
+  batu      0       0       4
+kertas      1       1       2
+============================================================
